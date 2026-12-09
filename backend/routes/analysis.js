@@ -71,6 +71,33 @@ router.post('/analyze', protect, upload.single('image'), async (req, res) => {
   }
 });
 
+router.post('/live', protect, upload.single('image'), async (req, res) => {
+  const fs = require('fs');
+  try {
+    if (!req.file) return res.status(400).json({ message: 'No frame received' });
+
+    const start = Date.now();
+    const imageHash = crypto.createHash('md5').update(fs.readFileSync(req.file.path)).digest('hex');
+    const category = req.body.category || 'traffic';
+
+    const { detections, source } = await detectObjects(req.file.path, imageHash);
+    const violations = evaluateRules(detections, category);
+
+    fs.unlinkSync(req.file.path);
+
+    res.json({
+      detections,
+      violations,
+      status: violations.length > 0 ? 'violation' : 'safe',
+      source,
+      processingTime: Date.now() - start
+    });
+  } catch (err) {
+    if (req.file?.path && fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
+    res.status(500).json({ message: err.message });
+  }
+});
+
 router.get('/', protect, async (req, res) => {
   try {
     const { page = 1, limit = 10, status, category, startDate, endDate } = req.query;

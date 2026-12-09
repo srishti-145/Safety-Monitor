@@ -4,6 +4,7 @@ import Webcam from 'react-webcam';
 import api from '../services/api';
 import Navbar from '../components/Navbar';
 import toast from 'react-hot-toast';
+import BoundingBox from '../components/BoundingBox';
 
 export default function Upload() {
   const [image, setImage] = useState(null);
@@ -102,12 +103,20 @@ export default function Upload() {
           </div>
         )}
 
-        {preview && (
-          <div className="mb-6">
-            <img src={preview} alt="Preview" className="rounded-xl max-h-80 mx-auto object-contain" />
+                {preview && (
+          <div className="mb-6 text-center">
+            {result ? (
+              <BoundingBox
+                src={preview}
+                detections={result.detections}
+                source={result.detectionSource}
+              />
+            ) : (
+              <img src={preview} alt="Preview" className="rounded-xl max-h-80 mx-auto object-contain" />
+            )}
           </div>
         )}
-
+        
         <button
           onClick={handleAnalyze}
           disabled={loading || !image}

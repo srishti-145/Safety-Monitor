@@ -20,6 +20,7 @@ export default function Navbar() {
         <Link to="/upload" className="hover:text-blue-400 transition">Analyze</Link>
         <Link to="/history" className="hover:text-blue-400 transition">History</Link>
         <Link to="/reports" className="hover:text-blue-400 transition">Reports</Link>
+        <Link to="/live" className="hover:text-blue-400 transition">Live</Link>
         {user?.role === 'admin' && (
           <Link to="/admin" className="hover:text-blue-400 transition">Admin</Link>
         )}
